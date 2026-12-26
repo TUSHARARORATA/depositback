@@ -8,7 +8,7 @@ import { runAgent, writeLetters, cleanFinding } from './lib/agent.mjs';
 import { settle } from './lib/rules.mjs';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url)), PUBLIC = join(ROOT, 'public');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.json': 'application/json', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.jpg': 'image/jpeg', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp4': 'video/mp4', '.txt': 'text/plain; charset=utf-8' };
 const SHARED = new Set(['rules.mjs', 'letter.mjs']);            // pure code the browser may load too
 const MAX_BODY = 14e6, IMAGE = /^image\/(jpeg|png|webp)$/;
 const HEADERS = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'" };
@@ -76,7 +76,14 @@ export function createApp({ generate, runLimit = limiter({ perVisitor: 8, perDay
       const target = shared ? (SHARED.has(shared[1]) ? join(ROOT, 'lib', shared[1]) : null) : normalize(join(PUBLIC, path === '/' ? 'index.html' : path));
       if (!target || (!shared && !target.startsWith(PUBLIC + sep))) throw new Bad('Not found', 404);
       const body = await readFile(target).catch(() => { throw new Bad('Not found', 404); });
-      send(200, body, TYPES[extname(target)] || 'application/octet-stream');
+      const type = TYPES[extname(target)] || 'application/octet-stream';
+      if (type === 'video/mp4') {                              // phones ask for videos in parts
+        const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''), from = m ? +m[1] : 0, to = Math.min(m?.[2] ? +m[2] : Infinity, body.length - 1);
+        if (from > to) { res.writeHead(416, { 'content-range': `bytes */${body.length}` }); return res.end(); }
+        res.writeHead(m ? 206 : 200, { ...HEADERS, 'content-type': type, 'accept-ranges': 'bytes', 'cache-control': 'public, max-age=3600', 'content-length': to - from + 1, ...(m && { 'content-range': `bytes ${from}-${to}/${body.length}` }) });
+        return res.end(body.subarray(from, to + 1));
+      }
+      send(200, body, type);
     } catch (e) {
       if (!e.status) console.error(e.message);
       if (!res.headersSent) send(e.status || 500, { error: e.status ? e.message : 'Something went wrong.' }); else res.end();
