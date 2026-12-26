@@ -12,9 +12,10 @@ const CATEGORY = { damage: 'New damage', wear: 'Normal wear', pre_existing: 'Alr
 const VERDICT = { accept: 'Fair', reduce: 'Too high', reject: 'Not fair', check: 'Please check' };
 let st, room = 0, letter = 'request', stop, runId = 0;
 
+const marks = boxes => boxes.filter(b => b.f.box).map(({ f, n }) => { const [y1, x1, y2, x2] = f.box; return h('div', { class: `box ${f.category}${y1 < 80 ? ' low' : ''}`, style: `left:${x1 / 10}%;top:${y1 / 10}%;width:${(x2 - x1) / 10}%;height:${(y2 - y1) / 10}%` }, h('b', {}, String(n))); });
 function slider(before, after, boxes = [], at = 50) {
   const s = h('div', { class: 'slider' }, h('img', { src: after, alt: 'Move-out photo' }),
-    boxes.filter(b => b.f.box).map(({ f, n }) => { const [y1, x1, y2, x2] = f.box; return h('div', { class: `box ${f.category}${y1 < 80 ? ' low' : ''}`, style: `left:${x1 / 10}%;top:${y1 / 10}%;width:${(x2 - x1) / 10}%;height:${(y2 - y1) / 10}%` }, h('b', {}, String(n))); }),
+    marks(boxes),
     h('img', { class: 'old', src: before, alt: 'Move-in photo' }), h('div', { class: 'bar2' }), h('span', { class: 'lab l' }, 'Move-in'), h('span', { class: 'lab r' }, 'Move-out'));
   const range = h('input', { type: 'range', min: 0, max: 100, value: at, 'aria-label': 'Slide between the move-in and move-out photo', oninput: () => s.style.setProperty('--x', range.value + '%') });
   s.append(range); s.style.setProperty('--x', at + '%');
@@ -143,7 +144,10 @@ function rooms(s) {
 function change(f, category) { Object.assign(f, { category, confirmed: true }); st.stale = !!st.letters; render(); }
 function claims(s) {
   $('claimsCard').hidden = !st.claims || !s; if ($('claimsCard').hidden) return;
-  $('claims').replaceChildren(...s.audit.map(a => h('div', { class: 'claim' }, h('b', {}, a.label), h('span', { class: 'amt' }, a.allowed < a.amount && h('s', {}, inr(a.amount)), a.allowed < a.amount ? ' ' : '', inr(a.allowed)), h('span', { class: `v ${a.verdict}` }, VERDICT[a.verdict]), h('p', { class: 'small' }, a.reason))));
+  $('claims').replaceChildren(...claimRows(s));
+}
+function claimRows(s) {
+  return s.audit.map(a => h('div', { class: 'claim' }, h('b', {}, a.label), h('span', { class: 'amt' }, a.allowed < a.amount && h('s', {}, inr(a.amount)), a.allowed < a.amount ? ' ' : '', inr(a.allowed)), h('span', { class: `v ${a.verdict}` }, VERDICT[a.verdict]), h('p', { class: 'small' }, a.reason)));
 }
 function letters(s) {
   $('lettersCard').hidden = !st.letters; if (!st.letters) return;
@@ -154,7 +158,7 @@ function letters(s) {
   $('letters').replaceChildren(...[st.stale && h('p', { class: 'error', style: 'margin-bottom:12px' }, 'You changed a finding, so these letters are out of date. Press "Write again".'),
     h('div', { class: 'tabs' }, Object.entries(tabs).map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(k === letter), onclick: () => { letter = k; render(); } }, t))),
     h('div', { class: 'letter', lang: L.language, tabIndex: 0 }, L[letter]),
-    h('div', { class: 'row' }, copy, h('button', { type: 'button', class: 'second', onclick: () => save('deposit-reminder.ics', icsReminder({ date: L.payBy, refund: s.refund, landlord: st.lease.landlord }), 'text/calendar') }, `Add reminder for ${L.payBy}`), h('button', { type: 'button', class: 'second', onclick: () => print() }, 'Print or save PDF'), lang, redo),
+    h('div', { class: 'row' }, copy, h('button', { type: 'button', class: 'second', onclick: () => save('deposit-reminder.ics', icsReminder({ date: L.payBy, refund: s.refund, landlord: st.lease.landlord }), 'text/calendar') }, `Add reminder for ${L.payBy}`), h('button', { type: 'button', class: 'second', onclick: () => print() }, 'Print photo report'), lang, redo),
     h('p', { class: 'small', id: 'letterNote', style: 'margin-top:10px' }, L.source === 'ai' ? 'Written by AI. Code checked every rupee amount against the calculation.' : 'Written from the built-in template, because the AI draft did not pass the amount check or was not available.')].filter(Boolean));
 }
 async function rewrite(language, btn) {
@@ -173,10 +177,40 @@ function proof() {
       st.input.rooms.flatMap(r => [['move-in', r.before], ['move-out', r.after]].map(([w, p]) => h('p', { class: 'hash' }, `${r.name}, ${w}: ${p.sha256}`)))));
 }
 
+/* ---------- printed report: every room, both photos ---------- */
+function report() {
+  const s = st && totals(), row = (tag, cells) => h('tr', {}, cells.map(c => h(tag, {}, c)));
+  if (!s || !st.done) return;
+  $('report').replaceChildren(h('h1', {}, 'Move-out photo report'),
+    h('p', {}, [st.lease.address, st.lease.tenant && `Tenant: ${st.lease.tenant}`, st.lease.landlord && `Landlord: ${st.lease.landlord}`].filter(Boolean).join(' · ')),
+    h('p', {}, `Deposit ${inr(s.deposit)}. Fair deductions ${inr(s.deductions)}. Amount to return ${inr(s.refund)}.`),
+    st.input.sample && h('p', {}, 'Sample report. The rooms are drawn and the names are made up.') || '',
+    ...st.input.rooms.map((r, i) => {
+      const found = st.findings.filter(f => f.roomId === `room${i + 1}`);
+      return h('div', { class: 'room' }, h('h2', {}, r.name),
+        h('div', { class: 'pair' }, h('div', {}, h('div', { class: 'shot' }, h('img', { src: r.before.url, alt: 'Move-in' })), 'Move-in', h('div', { class: 'hash' }, r.before.sha256)),
+          h('div', {}, h('div', { class: 'shot' }, h('img', { src: r.after.url, alt: 'Move-out' }), marks(found.map((f, n) => ({ f, n: n + 1 })))), 'Move-out', h('div', { class: 'hash' }, r.after.sha256))),
+        h('table', {}, row('th', ['', 'Defect', 'Type', 'Deduction']), found.map((f, n) => { const l = s.lines.find(x => x.id === f.id); return row('td', [String(n + 1), `${f.item}: ${f.after}`, CATEGORY[f.category], l.status === 'check' ? 'To check' : inr(l.amount)]); })));
+    }),
+    h('h2', {}, 'Total deductions'), h('table', {}, s.fixed.map(c => row('td', [`${c.label}${c.clause ? ` (clause ${c.clause})` : ''}`, inr(c.amount)])), row('td', ['New damage', inr(s.damageTotal)]), s.dues ? row('td', ['Unpaid dues', inr(s.dues)]) : null, row('th', ['Total', inr(s.deductions)])),
+    h('p', { class: 'small' }, 'Defects were found by AI and repair costs are estimates. The codes under the photos are SHA-256 fingerprints of the original files.'));
+}
+addEventListener('beforeprint', report);
+
+/* ---------- example on the home page, from the saved run ---------- */
+(async () => {
+  const [{ events }, message] = await Promise.all([get('sample/saved-run.json').then(r => r.json()), get('sample/claims.txt').then(r => r.text())]);
+  const s = events.filter(e => e.key === 'settlement').at(-1).value;
+  $('exMessage').textContent = message.trim(); $('exClaims').replaceChildren(...claimRows(s));
+  $('exTotal').textContent = `Asked for ${inr(s.claimedTotal)}. Fair: ${inr(s.deductions)}. Refund: ${inr(s.refund)}.`;
+  $('example').hidden = false;
+})().catch(() => {});
+
 /* ---------- buttons ---------- */
 async function go(btn, make) { btn.disabled = true; $('formError').textContent = ''; try { await start(await make()); } catch (e) { $('formError').textContent = e.message; } finally { btn.disabled = false; } }
 $('trySample').onclick = e => go(e.currentTarget, sampleInput);
-$('useOwn').onclick = () => { $('own').hidden = false; $('own').scrollIntoView({ behavior: 'smooth' }); };
+$('watch').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { start(await sampleInput(), true); } finally { b.disabled = false; } };
+$('useOwn').onclick = () => { $('example').hidden = true; $('own').hidden = false; $('own').scrollIntoView({ behavior: 'smooth' }); };
 $('own').onsubmit = e => { e.preventDefault(); go(e.submitter, ownInput); };
 $('addRoom').onclick = () => addRoom();
 $('again').onclick = () => { stop?.abort(); runId++; $('work').hidden = true; $('start').hidden = false; $('again').hidden = true; };
