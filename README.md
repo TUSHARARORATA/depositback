@@ -2,7 +2,7 @@
 
 An AI agent that helps renters in India get a fair security deposit refund.
 
-[Try it](https://depositback-75w3axdqqq-el.a.run.app) · [Watch the 98-second video](https://depositback-75w3axdqqq-el.a.run.app/watch.html)
+[Try it](https://depositback-75w3axdqqq-el.a.run.app) · [Watch the 98-second video](https://youtu.be/nZyPaFKQ1Do)
 
 ## Problem
 Renters often pay several months' rent as a deposit. When they leave, the landlord may cut money for old cracks, normal wear or "full painting". Most renters have no inventory list and don't know what is fair.
