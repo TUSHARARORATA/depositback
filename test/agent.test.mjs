@@ -40,5 +40,6 @@ test('a painting claim is matched to the painting clause even if the AI misses i
 test('letters are laid out by code', () => assert.equal(layout(['Dear A,', 'Items:', '- one', '- two', 'Thanks', '']), 'Dear A,\n\nItems:\n- one\n- two\n\nThanks'));
 test('minor paint marks are always wear', () => {
   assert.equal(houseRules({ category: 'damage', kind: 'wall_paint', severity: 'minor' }).category, 'wear');
+  assert.equal(houseRules({ category: 'damage', kind: 'wall', severity: 'minor' }).category, 'wear');
   assert.equal(houseRules({ category: 'damage', kind: 'wall_paint', severity: 'major' }).category, 'damage');
 });
