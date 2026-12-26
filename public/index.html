@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DepositBack: get your rent deposit back</title>
+<meta name="description" content="An AI agent for Indian renters. It compares your move-in and move-out photos, works out a fair deduction and writes to your landlord.">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><img src="icon.svg" alt="" width="30" height="30">DepositBack</a><button id="again" class="quiet" hidden>Start again</button></header>
+
+<main id="start">
+  <section class="hero">
+    <div>
+      <h1>Your landlord cut your deposit. Was it fair?</h1>
+      <p class="lead">Give the agent your rent agreement and room photos. It finds what really changed, checks each deduction and writes the letter to get your money back.</p>
+      <div class="actions"><button id="trySample" class="main">Run it on a sample flat</button><button id="useOwn" class="second">Use my own photos</button></div>
+      <p class="small">No sign-up. The sample flat is drawn, and its names are made up.</p>
+    </div>
+    <div id="heroSlider"></div>
+  </section>
+
+  <form id="own" hidden>
+    <h2>Your flat</h2>
+    <fieldset><legend>Rent agreement</legend>
+      <label>PDF or photo <input type="file" id="agreementFile" accept="application/pdf,image/*"></label>
+      <label>Or paste the text <textarea id="agreementText" rows="5"></textarea></label></fieldset>
+    <fieldset><legend>Rooms</legend><p class="small">Take both photos from the same spot if you can.</p><div id="rooms"></div><button type="button" id="addRoom" class="second">Add a room</button></fieldset>
+    <fieldset><legend>Landlord's deductions</legend>
+      <label>Paste the landlord's message, if you have one <textarea id="claimsText" rows="5" placeholder="Painting - 20,000"></textarea></label>
+      <label>Unpaid rent or bills you owe (Rs) <input type="number" id="dues" min="0" step="1" value="0"></label>
+      <label>Letter language <select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select></label></fieldset>
+    <p class="small">Your photos and agreement are sent to Google's Gemini AI to be read, and Google may keep them under its own terms. This site does not store them. Hide ID numbers before you upload.</p>
+    <p id="formError" class="error" role="alert"></p>
+    <button class="main">Start the agent</button>
+  </form>
+</main>
+
+<main id="work" hidden>
+  <aside><h2 id="agentTitle" aria-live="polite">Agent at work</h2><p id="mode" class="small"></p><ol id="steps"></ol></aside>
+  <div class="results">
+    <section id="money" class="card money"></section>
+    <div id="notice" class="notice" role="alert" hidden></div>
+    <section class="card"><h2>Rooms</h2><div id="roomTabs" class="tabs" role="group" aria-label="Rooms"></div><div id="roomView"></div></section>
+    <section class="card" id="claimsCard" hidden><h2>Landlord's list, checked</h2><div id="claims"></div></section>
+    <section class="card" id="lettersCard" hidden><h2>Letters</h2><div id="letters"></div></section>
+    <section class="card" id="proofCard" hidden><h2>Agreement and photo proof</h2><div id="proof"></div></section>
+  </div>
+</main>
+<footer>DepositBack gives information, not legal advice. Repair costs are rough estimates, not quotes. Check everything before you send it.</footer>
+<script type="module" src="app.js"></script>
+</body></html>

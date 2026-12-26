@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runAgent, cleanFinding } from '../lib/agent.mjs';
+import { runAgent, cleanFinding, sameCharge, layout, houseRules } from '../lib/agent.mjs';
 const pic = { mimeType: 'image/jpeg', data: 'AAAA' }, room = { id: 'kitchen', name: 'Kitchen', before: pic, after: pic };
 const input = { agreement: { text: 'Deposit 100000' }, rooms: [room], claimsText: 'Counter 9000', language: 'en' };
 const lease = { tenant: 'A', landlord: 'B', address: '', rent: 20000, deposit: 100000, moveIn: '2025-01-01', moveOut: '2026-01-01', refundDays: 7, fixedCharges: [], clauses: [{ clause: '1', quote: 'not in the text', meaning: '' }] };
@@ -30,4 +30,15 @@ test('safety net finishes when the planner fails', async () => {
 test('a defect seen at move-in is never charged', () => {
   assert.equal(cleanFinding({ ...finding, visibleInBefore: true }, room, 'x').category, 'pre_existing');
   assert.equal(cleanFinding({ ...finding, box: [9, 9, 1, 1] }, room, 'x').box, null);
+});
+test('a painting claim is matched to the painting clause even if the AI misses it', () => {
+  const charges = [{ label: 'Painting charge' }];
+  assert.equal(sameCharge({ label: 'Full house painting', findingIds: [] }, charges), 0);
+  assert.equal(sameCharge({ label: 'Curtain charge', findingIds: [] }, charges), null);
+  assert.equal(sameCharge({ label: 'Paint marks', findingIds: ['a'] }, charges), null);
+});
+test('letters are laid out by code', () => assert.equal(layout(['Dear A,', 'Items:', '- one', '- two', 'Thanks', '']), 'Dear A,\n\nItems:\n- one\n- two\n\nThanks'));
+test('minor paint marks are always wear', () => {
+  assert.equal(houseRules({ category: 'damage', kind: 'wall_paint', severity: 'minor' }).category, 'wear');
+  assert.equal(houseRules({ category: 'damage', kind: 'wall_paint', severity: 'major' }).category, 'damage');
 });

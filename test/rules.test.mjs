@@ -30,3 +30,7 @@ test('never offers more than the landlord asked for', () => {
   assert.equal(s.damageTotal, 1001); assert.equal(s.audit[0].allowed, 1001);
 });
 test('refund is never negative', () => assert.equal(settle({ lease, dues: 9e6 }).refund, 0));
+test('damage the landlord did not claim is not deducted', () => {
+  const s = settle({ lease, findings: [f('a', 'damage'), f('b', 'damage')], claims: [{ label: 'x', amount: 90000, findingIds: ['a'] }] });
+  assert.equal(s.lines[1].amount, 0); assert.equal(s.damageTotal, s.lines[0].amount);
+});
