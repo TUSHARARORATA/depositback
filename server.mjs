@@ -58,7 +58,7 @@ export function createApp({ generate, runLimit = limiter({ perVisitor: 8, perDay
         res.writeHead(200, { ...HEADERS, 'content-type': 'application/x-ndjson', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
         const emit = e => { if (!res.writableEnded) res.write(JSON.stringify(e) + '\n'); };
         try { await runAgent({ input, generate, emit, today: today(), signal: stop.signal }); }
-        catch (e) { if (!stop.signal.aborted) { console.error('run failed:', e.message); emit({ type: 'error', message: 'The agent could not finish this run.' }); } }
+        catch (e) { if (!stop.signal.aborted) { console.error('run failed:', e.message); emit({ type: 'error', message: 'The live agent could not finish. The AI service may be busy or at its daily limit.' }); } }
         return res.end();
       }
       if (req.method === 'POST' && path === '/api/letters') {

@@ -43,3 +43,8 @@ test('minor paint marks are always wear', () => {
   assert.equal(houseRules({ category: 'damage', kind: 'wall', severity: 'minor' }).category, 'wear');
   assert.equal(houseRules({ category: 'damage', kind: 'wall_paint', severity: 'major' }).category, 'damage');
 });
+test('visitors never see model error codes', async () => {
+  const events = [];
+  await assert.rejects(runAgent({ input, generate: async () => { throw new Error('gemini-x: 429 RESOURCE_EXHAUSTED'); }, emit: e => events.push(e), today: '2026-01-02' }));
+  assert.ok(events.some(e => e.status === 'failed')); assert.doesNotMatch(JSON.stringify(events), /429|gemini-x/);
+});
