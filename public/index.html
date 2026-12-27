@@ -5,17 +5,20 @@
 <title>DepositBack: get your rent deposit back</title>
 <meta name="description" content="An AI agent for Indian renters. It compares your move-in and move-out photos, works out a fair deduction and writes to your landlord.">
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'">
 </head>
 <body>
-<header class="top"><a class="brand" href="/"><img src="icon.svg" alt="" width="30" height="30">DepositBack</a><button id="again" class="quiet" hidden>Start again</button></header>
+<p class="copybar"><span><b>Browser-only copy.</b> The sample run is a recording of the real Gemini agent. The refund rules run live in your browser. <a href="https://depositback-75w3axdqqq-el.a.run.app">Full version</a> (needs its server, so it may be offline later) · <a href="https://github.com/TUSHARARORATA/depositback">Code on GitHub</a></span></p>
+<header class="top"><a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30">DepositBack</a><button id="again" class="quiet" hidden>Start again</button></header>
 
 <main id="start">
   <section class="hero">
     <div>
       <h1>Your landlord cut your deposit. Was it fair?</h1>
       <p class="lead">Give the agent your rent agreement and room photos. It finds what really changed, checks each deduction and writes the letter to get your money back.</p>
-      <div class="actions"><button id="trySample" class="main">Run it on a sample flat</button><button id="useOwn" class="second">Use my own photos</button></div>
+      <div class="actions"><button id="trySample" class="main">Replay it on a sample flat</button><button id="useOwn" class="second">Use my own photos</button></div>
       <p class="small">No sign-up. The sample flat is drawn, and its names are made up.</p>
+      <p id="startError" class="error" role="alert"></p>
     </div>
     <div id="heroSlider"></div>
   </section>
@@ -23,27 +26,19 @@
   <section id="example" class="example" hidden>
     <div><h2>What the landlord sent</h2><p id="exMessage" class="bubble"></p></div>
     <div><h2>What the agent found</h2><div id="exClaims"></div><p id="exTotal" class="exTotal"></p></div>
-    <p class="small wide">From a real earlier run on the sample flat. <button id="watch" class="link" type="button">Watch that run</button></p>
+    <p class="small wide">From the recorded run on the sample flat. <button id="watch" class="link" type="button">Watch that run</button></p>
   </section>
 
-  <form id="own" hidden>
-    <h2>Your flat</h2>
-    <fieldset><legend>Rent agreement</legend>
-      <label>PDF or photo <input type="file" id="agreementFile" accept="application/pdf,image/*"></label>
-      <label>Or paste the text <textarea id="agreementText" rows="5"></textarea></label></fieldset>
-    <fieldset><legend>Rooms</legend><p class="small">Take both photos from the same spot if you can.</p><div id="rooms"></div><button type="button" id="addRoom" class="second">Add a room</button></fieldset>
-    <fieldset><legend>Landlord's deductions</legend>
-      <label>Paste the landlord's message, if you have one <textarea id="claimsText" rows="5" placeholder="Painting - 20,000"></textarea></label>
-      <label>Unpaid rent or bills you owe (Rs) <input type="number" id="dues" min="0" step="1" value="0"></label>
-      <label>Letter language <select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option></select></label></fieldset>
-    <p class="small">Your photos and agreement are sent to Google's Gemini AI to be read, and Google may keep them under its own terms. This site does not store them. Hide ID numbers before you upload.</p>
-    <p id="formError" class="error" role="alert"></p>
-    <button class="main">Start the agent</button>
-  </form>
+  <section id="own" hidden>
+    <h2>Your own photos need the full version</h2>
+    <p>Reading a new agreement and comparing new photos takes a live Gemini call from a server. This copy has neither, so it can't check your flat.</p>
+    <p>If the full version is still online, use it there. If not, the code is public and runs with your own Gemini key.</p>
+    <p class="actions"><a class="main" href="https://depositback-75w3axdqqq-el.a.run.app">Open the full version</a><a class="second" href="https://github.com/TUSHARARORATA/depositback">Get the code</a></p>
+  </section>
 </main>
 
 <main id="work" hidden>
-  <aside><h2 id="agentTitle" aria-live="polite">Agent at work</h2><p id="mode" class="small"></p><ol id="steps"></ol></aside>
+  <aside><h2 id="agentTitle" aria-live="polite">Replaying a recorded run</h2><p id="mode" class="small"></p><ol id="steps"></ol></aside>
   <div class="results">
     <section id="money" class="card money"></section>
     <div id="notice" class="notice" role="alert" hidden></div>
