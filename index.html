@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DepositBack: get your rent deposit back</title>
+<meta name="description" content="An AI agent for Indian renters. It compares your move-in and move-out photos, works out a fair deduction and writes to your landlord.">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; base-uri 'none'">
+</head>
+<body>
+<p class="copybar"><span><b>Browser-only copy.</b> The sample run is a recording of the real Gemini agent. The refund rules run live in your browser. <a href="https://depositback-75w3axdqqq-el.a.run.app">Full version</a> (needs its server, so it may be offline later) · <a href="https://github.com/TUSHARARORATA/depositback">Code on GitHub</a></span></p>
+<header class="top"><a class="brand" href="./"><img src="icon.svg" alt="" width="30" height="30">DepositBack</a><button id="again" class="quiet" hidden>Start again</button></header>
+
+<main id="start">
+  <section class="hero">
+    <div>
+      <h1>Your landlord cut your deposit. Was it fair?</h1>
+      <p class="lead">Give the agent your rent agreement and room photos. It finds what really changed, checks each deduction and writes the letter to get your money back.</p>
+      <div class="actions"><button id="trySample" class="main">Replay it on a sample flat</button><button id="useOwn" class="second">Use my own photos</button></div>
+      <p class="small">No sign-up. The sample flat is drawn, and its names are made up.</p>
+      <p id="startError" class="error" role="alert"></p>
+    </div>
+    <div id="heroSlider"></div>
+  </section>
+
+  <section id="example" class="example" hidden>
+    <div><h2>What the landlord sent</h2><p id="exMessage" class="bubble"></p></div>
+    <div><h2>What the agent found</h2><div id="exClaims"></div><p id="exTotal" class="exTotal"></p></div>
+    <p class="small wide">From the recorded run on the sample flat. <button id="watch" class="link" type="button">Watch that run</button></p>
+  </section>
+
+  <section id="own" hidden>
+    <h2>Your own photos need the full version</h2>
+    <p>Reading a new agreement and comparing new photos takes a live Gemini call from a server. This copy has neither, so it can't check your flat.</p>
+    <p>If the full version is still online, use it there. If not, the code is public and runs with your own Gemini key.</p>
+    <p class="actions"><a class="main" href="https://depositback-75w3axdqqq-el.a.run.app">Open the full version</a><a class="second" href="https://github.com/TUSHARARORATA/depositback">Get the code</a></p>
+  </section>
+</main>
+
+<main id="work" hidden>
+  <aside><h2 id="agentTitle" aria-live="polite">Replaying a recorded run</h2><p id="mode" class="small"></p><ol id="steps"></ol></aside>
+  <div class="results">
+    <section id="money" class="card money"></section>
+    <div id="notice" class="notice" role="alert" hidden></div>
+    <section class="card"><h2>Rooms</h2><div id="roomTabs" class="tabs" role="group" aria-label="Rooms"></div><div id="roomView"></div></section>
+    <section class="card" id="claimsCard" hidden><h2>Landlord's list, checked</h2><div id="claims"></div></section>
+    <section class="card" id="lettersCard" hidden><h2>Letters</h2><div id="letters"></div></section>
+    <section class="card" id="proofCard" hidden><h2>Agreement and photo proof</h2><div id="proof"></div></section>
+  </div>
+</main>
+<section id="report" aria-hidden="true"></section>
+<footer>DepositBack gives information, not legal advice. Repair costs are rough estimates, not quotes. Check everything before you send it.</footer>
+<script type="module" src="app.js"></script>
+</body></html>
